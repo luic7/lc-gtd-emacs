@@ -20,6 +20,16 @@
     (while (org-up-heading-safe))
     (org-goto-first-child)))
 
+(defun lc-gtd--subtask-p (pred)
+  "Return non-nil if PRED is true for a subtask of the heading at point.
+PRED is called with point on each heading below this one, at any depth."
+  (let ((end (save-excursion (org-end-of-subtree t)))
+        found)
+    (save-excursion
+      (while (and (not found) (outline-next-heading) (< (point) end))
+        (setq found (funcall pred))))
+    found))
+
 (defun lc-gtd--schedule-next ()
   "If the heading at point is a subtask, offer to schedule the next one.
 Moves point to that next subtask when there is one."

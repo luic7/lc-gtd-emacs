@@ -75,6 +75,16 @@ point, and a position makes the agenda skip ahead to it."
 	(not (lc-gtd--is-project-p))
 	(not (org-get-scheduled-time (point))))))
 
+(defun lc-gtd-agenda--skip-unless-stuck ()
+  "Skip entries that aren't projects with open subtasks but none scheduled."
+  (lc-gtd-agenda--skip-unless
+   (and (= (org-current-level) 1)
+	(lc-gtd--subtask-p #'org-entry-is-todo-p)
+	(not (lc-gtd--subtask-p
+	      (lambda ()
+		(and (org-entry-is-todo-p)
+		     (org-get-scheduled-time (point)))))))))
+
 (defun lc-gtd-agenda--date ()
   "Return the scheduled date of the entry at point, like \"Tue 20 Oct\"."
   (format-time-string "%a %d %b" (org-get-scheduled-time (point))))
@@ -117,6 +127,10 @@ open project stay in the tasks file."
 		   (org-agenda-prefix-format "  ")))
      (todo "TODO" ((org-agenda-overriding-header "MAYBE")
 		   (org-agenda-skip-function #'lc-gtd-agenda--skip-unless-maybe)
+		   (org-agenda-prefix-format "  ")))
+     (todo "TODO" ((org-agenda-overriding-header "STUCK")
+		   (org-agenda-skip-function #'lc-gtd-agenda--skip-unless-stuck)
+		   (org-agenda-dim-blocked-tasks nil)
 		   (org-agenda-prefix-format "  "))))
     ((org-agenda-files (list (lc-gtd--path lc-gtd-tasks-file)))
      (org-agenda-breadcrumbs-separator " / ")))
@@ -135,7 +149,7 @@ settings shared by every block.")
 	    (frame-list)))
 
 (defun lc-gtd-agenda ()
-  "Show the GTD agenda: today, upcoming, done today, projects, and maybe.
+  "Show the GTD agenda: today, upcoming, done today, projects, maybe, stuck.
 Reuse the agenda frame if one is open, otherwise make a new one."
   (interactive)
   (let ((existing (lc-gtd-agenda--frame))

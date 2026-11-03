@@ -5,16 +5,6 @@
 
 ;;; Reading the tasks file
 
-(defun lc-gtd-cleanup--subtask-p (pred)
-  "Return non-nil if PRED is true for a subtask of the heading at point.
-PRED is called with point on each heading below this one, at any depth."
-  (let ((end (save-excursion (org-end-of-subtree t)))
-        found)
-    (save-excursion
-      (while (and (not found) (outline-next-heading) (< (point) end))
-        (setq found (funcall pred))))
-    found))
-
 (defun lc-gtd-cleanup--next-steps ()
   "Return markers for the subtasks of the heading at point that are ready.
 A subtask is ready when it is open and has no open subtask of its own."
@@ -23,7 +13,7 @@ A subtask is ready when it is open and has no open subtask of its own."
     (save-excursion
       (while (and (outline-next-heading) (< (point) end))
         (when (and (org-entry-is-todo-p)
-                   (not (lc-gtd-cleanup--subtask-p #'org-entry-is-todo-p)))
+                   (not (lc-gtd--subtask-p #'org-entry-is-todo-p)))
           (push (point-marker) steps))))
     (nreverse steps)))
 
@@ -74,7 +64,7 @@ Each entry is (SECTION MARKER LABEL NOTE TARGET): SECTION is a key of
      ((not (org-entry-is-todo-p))
       nil)
      ;; A project with work left: its ready subtasks decide where it goes.
-     ((lc-gtd-cleanup--subtask-p #'org-entry-is-todo-p)
+     ((lc-gtd--subtask-p #'org-entry-is-todo-p)
       (let ((steps (lc-gtd-cleanup--next-steps)))
         (if (seq-some #'org-get-scheduled-time steps)
             (delq nil (mapcar #'lc-gtd-cleanup--overdue-entry steps))
@@ -83,7 +73,7 @@ Each entry is (SECTION MARKER LABEL NOTE TARGET): SECTION is a key of
                               (org-with-point-at (car steps)
                                 (org-get-heading t t t t)))
                       (car steps))))))
-     ((lc-gtd-cleanup--subtask-p #'org-entry-is-done-p)
+     ((lc-gtd--subtask-p #'org-entry-is-done-p)
       (list (list 'finished top label)))
      ((org-get-scheduled-time top)
       (when-let ((late (lc-gtd-cleanup--overdue-entry top)))
@@ -226,7 +216,7 @@ On a project with no next step this schedules its first ready subtask."
 A task that is already done or cancelled is archived as it is."
   (interactive)
   (org-with-point-at (lc-gtd-cleanup--marker)
-    (when (lc-gtd-cleanup--subtask-p #'org-entry-is-todo-p)
+    (when (lc-gtd--subtask-p #'org-entry-is-todo-p)
       (user-error "This project still has open subtasks"))
     (lc-gtd-cleanup--close "DONE"))
   (lc-gtd-cleanup--refresh))

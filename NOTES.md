@@ -759,3 +759,28 @@ request)**
   could share a helper in utils.
 - Concepts: forms in a body run in order, and a `nil` return doesn't stop
   them (only non-local exits do); `if` vs `when`.
+
+**2026-10-30 (Milestone 3): STUCK block in the agenda**
+- `lc-gtd-utils.el`: `lc-gtd--subtask-p PRED` moved here from cleanup
+  (was `lc-gtd-cleanup--subtask-p`); cleanup's 4 callers renamed. Agenda
+  and weekly review now share one "stuck" test.
+- `lc-gtd-agenda.el`: `lc-gtd-agenda--skip-unless-stuck` (level 1, has an
+  open subtask, no open subtask at any depth is scheduled) and a STUCK
+  block after MAYBE, with `org-agenda-dim-blocked-tasks nil` (a stuck
+  parent is always blocked). Only the parent is listed.
+- Decisions: finished projects (all subtasks done) aren't stuck; they stay
+  in PROJECTS for F8. Stuck ones also stay in PROJECTS (= all projects).
+  Built-in `stuck` block rejected again (regexp counts dated DONE steps).
+- Batch-tested: A (no dates) and D (only a DONE step dated) stuck; B
+  (dated child), C (finished), E (dated grandchild), lone task not.
+  Cleanup's "no next step" lists the same two. F7 on a STUCK line dates
+  the first subtask and the project leaves STUCK.
+- Concept: passing a `lambda` as a predicate, called with `funcall`.
+- Still open: the "next step" definitions differ (schedule-next = sibling,
+  agenda-schedule = first open child, cleanup = ready leaves); STUCK uses
+  "any open descendant", which matches cleanup.
+- Gotcha (user didn't see STUCK): `org-agenda-run-series` stores a quoted
+  copy of the view in `org-agenda-redo-command`, so `g`/F5/F6-F8 replay
+  the view from when the agenda was built. After changing the view, run
+  M-g. Also `eval-buffer` on one file doesn't reload what it `require`s:
+  reload lc-gtd-utils.el too (`lc-gtd--subtask-p` was void in the daemon).
