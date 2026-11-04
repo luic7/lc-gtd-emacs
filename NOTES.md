@@ -784,3 +784,20 @@ request)**
   the view from when the agenda was built. After changing the view, run
   M-g. Also `eval-buffer` on one file doesn't reload what it `require`s:
   reload lc-gtd-utils.el too (`lc-gtd--subtask-p` was void in the daemon).
+
+**2026-11-02 (Milestone 1): capture F8 files projects into tasks**
+- `lc-gtd-capture.el`: `lc-gtd-capture-done` refiles when
+  `(or (lc-gtd--is-project-p) (org-get-scheduled-time (point)))`. Before,
+  it only checked the date, which `insert-statistics` reads off the
+  (never-dated) parent, so every project stayed in the inbox. Fixes the
+  "capture F8 with only a subtask scheduled" item.
+- Why: writing subtasks in capture counts as clarifying; an undated
+  project lands in the agenda's STUCK block. org-gtd instead always goes
+  through the inbox and makes projects during clarify.
+- Batch-tested: undated project, project with dated step, scheduled lone
+  task -> tasks (with cookie); undated lone task -> inbox; no CAPTURE
+  buffers left.
+- Seen in test: subtasks typed at the template's %? end up above the
+  CAPTURED line (it sits under the last subtask). Pre-existing, harmless.
+- Still pending: user hasn't decided on hiding STUCK projects from PROJECTS
+  (two-edit proposal: extract `lc-gtd-agenda--stuck-p`).

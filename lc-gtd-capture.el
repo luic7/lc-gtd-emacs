@@ -9,11 +9,12 @@
 	:after-finalize #'lc-gtd-capture--delete-frame))
 
 (defun lc-gtd-capture-done ()
-  "Finish the capture; move it to org-gtd-tasks.org if it is scheduled.
-Unscheduled items stay in inbox.org."
+  "Finish the capture; move it to org-gtd-tasks.org if it is a project
+or is scheduled.  Unscheduled lone tasks stay in inbox.org."
   (interactive)
   (lc-gtd-insert-statistics)
-  (when (org-get-scheduled-time (point))
+  (when (or (lc-gtd--is-project-p)
+            (org-get-scheduled-time (point)))
     (lc-gtd-refile-to-file lc-gtd-tasks-file))
   (org-capture-finalize))
 
