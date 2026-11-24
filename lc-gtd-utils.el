@@ -24,19 +24,20 @@
   "Return non-nil if PRED is true for a subtask of the heading at point.
 PRED is called with point on each heading below this one, at any depth."
   (let ((end (save-excursion (org-end-of-subtree t)))
-        found)
+	found)
     (save-excursion
       (while (and (not found) (outline-next-heading) (< (point) end))
-        (setq found (funcall pred))))
+	(setq found (funcall pred))))
     found))
 
 (defun lc-gtd--schedule-next ()
   "If the heading at point is a subtask, offer to schedule the next one.
 Moves point to that next subtask when there is one."
+  (interactive)
   (when (and (> (org-current-level) 1)
-             (org-goto-sibling)
-             (org-entry-is-todo-p)
-             (y-or-n-p (format "Schedule \"%s\"? " (org-get-heading t t t t))))
+	     (org-goto-sibling)
+	     (org-entry-is-todo-p)
+	     (y-or-n-p (format "Schedule \"%s\"? " (org-get-heading t t t t))))
     (org-schedule nil)))
 
 (defun lc-gtd--cancel-subtasks ()
@@ -46,9 +47,9 @@ project starts here."
   (save-excursion
     (let ((more (org-goto-first-child)))
       (while more
-        (when (org-entry-is-todo-p)
-          (org-todo "CNCL"))
-        (setq more (org-goto-sibling))))))
+	(when (org-entry-is-todo-p)
+	  (org-todo "CNCL"))
+	(setq more (org-goto-sibling))))))
 
 (defun lc-gtd-schedule-today ()
   "Schedule the heading at point for today."

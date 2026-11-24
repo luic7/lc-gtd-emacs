@@ -14,7 +14,7 @@ or is scheduled.  Unscheduled lone tasks stay in inbox.org."
   (interactive)
   (lc-gtd-insert-statistics)
   (when (or (lc-gtd--is-project-p)
-            (org-get-scheduled-time (point)))
+	    (org-get-scheduled-time (point)))
     (lc-gtd-refile-to-file lc-gtd-tasks-file))
   (org-capture-finalize))
 

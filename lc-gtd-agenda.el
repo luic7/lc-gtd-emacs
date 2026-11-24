@@ -174,13 +174,13 @@ agenda views are left alone."
 	   ;; F5 runs Org's own refresh, which `g' runs too, and
 	   ;; \\[...] would show `g'; \\`KEY' shows a literal key instead.
 	   (concat "\\<org-agenda-mode-map>"
-		   "\\`<f5>': refresh   "
+		   "\\`<f5>': GTD   "
 		   "\\[lc-gtd-agenda-cancel]: cancel   "
 		   "\\[lc-gtd-agenda-schedule]: schedule   "
 		   "\\[lc-gtd-agenda-done]: done")))))
 
 (with-eval-after-load 'org-agenda
-  (keymap-set org-agenda-mode-map "<f5>" #'org-agenda-redo-all)
+  (keymap-set org-agenda-mode-map "<f5>" #'org-agenda-clock-in)
   (keymap-set org-agenda-mode-map "<f6>" #'lc-gtd-agenda-cancel)
   (keymap-set org-agenda-mode-map "<f7>" #'lc-gtd-agenda-schedule)
   (keymap-set org-agenda-mode-map "<f8>" #'lc-gtd-agenda-done)

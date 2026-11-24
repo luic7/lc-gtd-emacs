@@ -801,3 +801,34 @@ request)**
   CAPTURED line (it sits under the last subtask). Pre-existing, harmless.
 - Still pending: user hasn't decided on hiding STUCK projects from PROJECTS
   (two-edit proposal: extract `lc-gtd-agenda--stuck-p`).
+
+**2026-11-03 (side feature): per-second mode-line clock, `lc-gtd-clock.el`**
+- New file, required from `lc-gtd.el`. `:override` advice on
+  `org-clock-get-clock-string` shows `▶ HH:MM:SS task`; a 1s timer started
+  on `org-clock-in-hook` (stopped on out/cancel) calls
+  `org-clock-update-mode-line`.
+- Bugs fixed: missing `provide`; override arglist must match the original
+  (`&optional max-length`), not `:around`'s `(orig-fun &rest args)`.
+- Task name was hard to read: `org-get-heading` uses `match-string`, so it
+  carries the buffer's `org-level-N` face. Now stripped with
+  `substring-no-properties` and given own `defface lc-gtd-clock-task`
+  (black). Honors `org-clock-string-limit` via `truncate-string-to-width`.
+- Concepts: advice arglists, text properties on strings, named vs
+  anonymous faces, `defvar`/`declare-function` to declare without loading.
+
+**2026-11-05 (Milestone 4): cleanup F7 scheduled a DONE subtask**
+- Bug: a "no next step" line stored `lc-gtd-target`, a marker to the first
+  ready subtask taken when the list was drawn. Marking that subtask DONE
+  in the org buffer (list not refreshed) and pressing F7 then dated the
+  DONE one. Agenda F8's `lc-gtd--schedule-next` was fine (batch-tested).
+- `lc-gtd-cleanup.el`: `lc-gtd-cleanup-schedule` now looks up
+  `(car (lc-gtd-cleanup--next-steps))` from the line's own marker when F7
+  is pressed. `lc-gtd-target` removed (`--classify` entries, `--insert-item`
+  TARGET arg, `--marker` PROPERTY arg).
+- F7 now schedules today with no prompt; `C-u F7` asks for a date
+  (`(interactive "P")`).
+- Batch-tested: stale list → Test dated, not Review; lone task; C-u path.
+- Concepts: markers track a heading, not "what's next" (store the
+  question, not the answer); `interactive "P"` raw prefix arg.
+- Open: same "today by default" for agenda F7 / F8's y? Shared
+  `lc-gtd--next-step` helper for agenda + cleanup F7 still pending.
