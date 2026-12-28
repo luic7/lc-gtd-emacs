@@ -6,5 +6,6 @@
 (require 'lc-gtd-inbox)
 (require 'lc-gtd-agenda)
 (require 'lc-gtd-cleanup)
+(require 'lc-gtd-clock)
 
 (provide 'lc-gtd)

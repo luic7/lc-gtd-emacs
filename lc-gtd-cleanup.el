@@ -53,7 +53,7 @@ A heading is overdue when its scheduled date is before today."
 
 (defun lc-gtd-cleanup--classify ()
   "Return the list entries for the top-level heading at point.
-Each entry is (SECTION MARKER LABEL NOTE TARGET): SECTION is a key of
+Each entry is (SECTION MARKER LABEL NOTE): SECTION is a key of
 `lc-gtd-cleanup--sections' and the rest are the arguments of
 `lc-gtd-cleanup--insert-item'.  Return nil if nothing needs a decision."
   (let ((top (point-marker))
@@ -71,8 +71,7 @@ Each entry is (SECTION MARKER LABEL NOTE TARGET): SECTION is a key of
           (list (list 'stuck top label
                       (concat "next: "
                               (org-with-point-at (car steps)
-                                (org-get-heading t t t t)))
-                      (car steps))))))
+                                (org-get-heading t t t t))))))))
      ((lc-gtd--subtask-p #'org-entry-is-done-p)
       (list (list 'finished top label)))
      ((org-get-scheduled-time top)
@@ -113,10 +112,9 @@ file order.  See `lc-gtd-cleanup--classify' for what an item holds."
 
 ;;; Drawing the list
 
-(defun lc-gtd-cleanup--insert-item (marker label &optional note target)
+(defun lc-gtd-cleanup--insert-item (marker label &optional note)
   "Insert a line showing LABEL, and NOTE if there is one.
-The line remembers MARKER, the heading it stands for, and TARGET, the
-heading to schedule.  TARGET defaults to MARKER."
+The line remembers MARKER, the heading it stands for."
   (let ((label (truncate-string-to-width label 50 nil nil t)))
     (insert (propertize (concat "  "
                                 (if note
@@ -124,8 +122,7 @@ heading to schedule.  TARGET defaults to MARKER."
                                             (propertize note 'face 'shadow))
                                   label)
                                 "\n")
-                        'lc-gtd-marker marker
-                        'lc-gtd-target (or target marker)))))
+                        'lc-gtd-marker marker))))
 
 (defun lc-gtd-cleanup--refresh (&rest _)
   "Rebuild the list from the GTD files, keeping point on the same line.
@@ -149,10 +146,9 @@ are ignored here."
 
 ;;; Acting on the task at point
 
-(defun lc-gtd-cleanup--marker (&optional property)
-  "Return the heading marker stored on the current line.
-PROPERTY is the text property to read; it defaults to `lc-gtd-marker'."
-  (let ((marker (get-text-property (pos-bol) (or property 'lc-gtd-marker))))
+(defun lc-gtd-cleanup--marker ()
+  "Return the heading marker stored on the current line."
+  (let ((marker (get-text-property (pos-bol) 'lc-gtd-marker)))
     (unless (and marker (marker-buffer marker))
       (user-error "No task on this line"))
     marker))
@@ -200,14 +196,19 @@ Tasks without a date count as someday/maybe."
     (save-buffer))
   (lc-gtd-cleanup--refresh))
 
-(defun lc-gtd-cleanup-schedule ()
-  "Prompt for a date and schedule the task on this line; RET means today.
-On a project with no next step this schedules its first ready subtask."
-  (interactive)
-  (org-with-point-at (lc-gtd-cleanup--marker 'lc-gtd-target)
-    (org-schedule nil (org-read-date
-                       nil nil nil
-                       (format "Schedule \"%s\"" (org-get-heading t t t t))))
+(defun lc-gtd-cleanup-schedule (arg)
+  "Schedule the task on this line for today; with a prefix, ask for a date.
+On a project this schedules its first ready subtask, looked up now so
+that edits made since the list was drawn are taken into account."
+  (interactive "P")
+  (org-with-point-at (lc-gtd-cleanup--marker)
+    (when-let ((next (car (lc-gtd-cleanup--next-steps))))
+      (goto-char next))
+    (org-schedule nil (if arg
+                          (org-read-date
+                           nil nil nil
+                           (format "Schedule \"%s\"" (org-get-heading t t t t)))
+                        "+0"))
     (save-buffer))
   (lc-gtd-cleanup--refresh))
 
