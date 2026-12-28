@@ -174,6 +174,7 @@ agenda views are left alone."
 	   ;; F5 runs Org's own refresh, which `g' runs too, and
 	   ;; \\[...] would show `g'; \\`KEY' shows a literal key instead.
 	   (concat "\\<org-agenda-mode-map>"
+		   (format "Inbox: %d   " (lc-gtd--inbox-count))
 		   "\\`<f5>': GTD   "
 		   "\\[lc-gtd-agenda-cancel]: cancel   "
 		   "\\[lc-gtd-agenda-schedule]: schedule   "

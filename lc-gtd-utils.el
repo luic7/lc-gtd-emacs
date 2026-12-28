@@ -14,6 +14,11 @@
   "Return the absolute path of FILE inside `lc-gtd-directory'."
   (expand-file-name file lc-gtd-directory))
 
+(defun lc-gtd--inbox-count ()
+  "Return the number of top-level items in the inbox file."
+  (with-current-buffer (find-file-noselect (lc-gtd--path lc-gtd-inbox-file))
+    (org-with-wide-buffer (how-many "^\\* " (point-min) (point-max)))))
+
 (defun lc-gtd--is-project-p ()
   "Checks if an entry is a project"
   (save-excursion

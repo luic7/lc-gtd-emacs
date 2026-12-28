@@ -832,3 +832,16 @@ request)**
   question, not the answer); `interactive "P"` raw prefix arg.
 - Open: same "today by default" for agenda F7 / F8's y? Shared
   `lc-gtd--next-step` helper for agenda + cleanup F7 still pending.
+
+**2026-11-23 (Milestone 3): inbox count on the agenda header line**
+- `lc-gtd-utils.el`: new `lc-gtd--inbox-count` (level-1 headings in
+  inbox.org, via `find-file-noselect` so unsaved captures count).
+- `lc-gtd-agenda.el`: `lc-gtd-agenda--set-header` prepends "Inbox: N" to
+  the header line (first tried `mode-line-process`; user preferred header).
+- Why there: the hook already runs per build/refresh, GTD view only, and
+  rebuilds reset buffer-locals. Count updates on refresh, not live.
+- Rejected: `:eval` lighter on capture mode (wrong view);
+  `global-mode-string` (shows everywhere).
+- Concepts: `find-file-noselect`,
+  `org-with-wide-buffer`, `how-many`.
+- Testing: `format-mode-line` returns "" in `--batch`; check the var directly.
